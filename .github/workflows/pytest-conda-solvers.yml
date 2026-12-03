@@ -48,6 +48,10 @@ jobs:
         # since they're independent entry points into conda's plugin manager
         solver: [classic, pycosat]
 
+    env:
+      CONDA_REMOTE_MAX_RETRIES: 5
+      CONDA_REMOTE_BACKOFF_FACTOR: 2
+
     steps:
       - name: Checkout conda-pycosat-solver
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -70,6 +74,7 @@ jobs:
         with:
           channels: conda-forge
           run-post: false  # skip post cleanup
+        timeout-minutes: 30
 
       - name: Update conda in base
         run: conda install -n base --yes --override-channels -c conda-forge "conda>=26.5"

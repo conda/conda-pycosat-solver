@@ -110,6 +110,8 @@ jobs:
       PYTEST_SPLITS: ${{ matrix.test-type == 'unit' && '2' || '3' }}
       CONDA_TEST_SOLVERS: classic  # CONDA-PYCOSAT-SOLVER
       CONDA_TEST_SUBDIR: ${{ matrix.subdir }}
+      CONDA_REMOTE_MAX_RETRIES: 5
+      CONDA_REMOTE_BACKOFF_FACTOR: 2
 
     steps:
       # CONDA-PYCOSAT-SOLVER
@@ -199,10 +201,20 @@ jobs:
         run: |
           # Keep test installs separate from PowerShell's runtime cache.
           $PWSH_STABLE = "$env:LOCALAPPDATA\conda-ci\powershell-stable"
-          Invoke-Expression "& { $(Invoke-RestMethod https://aka.ms/install-powershell.ps1) } -Destination `"$PWSH_STABLE`""
           $PWSH_PREVIEW = "$env:LOCALAPPDATA\conda-ci\powershell-preview"
-          Invoke-Expression "& { $(Invoke-RestMethod https://aka.ms/install-powershell.ps1) } -Preview -Destination `"$PWSH_PREVIEW`""
+          for ($attempt = 1; $attempt -le 3; $attempt++) {
+            try {
+              $installer = Invoke-RestMethod https://aka.ms/install-powershell.ps1
+              Invoke-Expression "& { $installer } -Destination `"$PWSH_STABLE`""
+              Invoke-Expression "& { $installer } -Preview -Destination `"$PWSH_PREVIEW`""
+              break
+            } catch {
+              if ($attempt -eq 3) { throw }
+              Start-Sleep -Seconds 15
+            }
+          }
           "PWSHPATH=$PWSH_STABLE;$PWSH_PREVIEW" | Out-File -FilePath $env:GITHUB_ENV -Append
+        timeout-minutes: 15
 
       - name: PowerShell Info
         # for tests/shell, so only necessary for integration tests
@@ -229,6 +241,7 @@ jobs:
           --splits=${{ env.PYTEST_SPLITS }} `
           -m "${{ env.PYTEST_MARKER }}" `
           ${{ env.PYTEST_EXTRA }}
+        timeout-minutes: 90
 
       - name: Run conda-pycosat-solver Tests
         if: matrix.test-type == 'conda-pycosat-solver'
@@ -306,6 +319,8 @@ jobs:
       PYTEST_MARKER: ${{ matrix.test-type == 'unit' && 'not integration and not benchmark' || 'integration and not benchmark' }}
       PYTEST_SPLITS: ${{ matrix.test-type == 'unit' && '2' || '3' }}
       CONDA_TEST_SOLVERS: classic  # CONDA-PYCOSAT-SOLVER
+      CONDA_REMOTE_MAX_RETRIES: 5
+      CONDA_REMOTE_BACKOFF_FACTOR: 2
 
     steps:
       # CONDA-PYCOSAT-SOLVER
@@ -345,7 +360,7 @@ jobs:
           run-post: false  # skip post cleanup
           miniconda-version: ${{ matrix.default-channel == 'defaults' && 'latest' || null }}
           miniforge-version: ${{ matrix.default-channel == 'conda-forge' && 'latest' || null }}
-        timeout-minutes: 10
+        timeout-minutes: 30
 
       # Workaround: miniforge ships c-l-s 26.4.0 which has a sqlite locking bug.
       # Remove once miniforge ships c-l-s >=26.4.1.
@@ -901,6 +916,8 @@ jobs:
       PYTEST_MARKER: ${{ matrix.test-type == 'unit' && 'not integration and not benchmark' || 'integration and not benchmark' }}
       PYTEST_SPLITS: ${{ matrix.test-type == 'unit' && '2' || '3' }}
       CONDA_TEST_SOLVERS: classic  # CONDA-PYCOSAT-SOLVER
+      CONDA_REMOTE_MAX_RETRIES: 5
+      CONDA_REMOTE_BACKOFF_FACTOR: 2
 
     steps:
       # CONDA-PYCOSAT-SOLVER
@@ -994,7 +1011,7 @@ jobs:
           --splits=${{ env.PYTEST_SPLITS }}
           -m "${{ env.PYTEST_MARKER }}"
           ${{ env.PYTEST_EXTRA }}
-        timeout-minutes: 90
+        timeout-minutes: 180
 
       - name: Run conda-pycosat-solver Tests
         if: matrix.test-type == 'conda-pycosat-solver'
