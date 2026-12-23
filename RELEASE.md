@@ -47,7 +47,7 @@ Placeholder for `conda-pycosat-solver YY.MM.MICRO` release.
 - [ ] Create release PR (see [release process][process])
 - [ ] Create Zulip thread on [#releases][zulip]
     - [ ] Announce `YY.MM.MICRO` in-progress
-- [ ] [Publish release][releases]
+- [ ] Push the `YY.MM.MICRO` tag and complete the release workflow
 - [ ] Bump/update feedstocks
     - [ ] [Anaconda, Inc.'s feedstock][main]
     - [ ] [conda-forge feedstock][conda-forge]
@@ -127,9 +127,34 @@ Install [`rever`][rever docs] using whatever your project defines (e.g., a conda
 
 ## 4. Wait for review and approval of the release PR.
 
-## 5. Merge the release PR and publish the release.
+## 5. Merge the release PR and push the version tag.
 
-After the release PR is reviewed and merged, go to the [releases page][new release], create the release with the release notes from the `YY.MM.MICRO` entry in `CHANGELOG.md`, and publish.
+Follow the [repository-specific publishing instructions](RELEASE_PUBLISHING.md) to complete any required setup before pushing the tag.
+
+After the release PR is reviewed and merged, fetch `main`:
+
+```bash
+git fetch origin main
+```
+
+Confirm that `origin/main` is the intended release commit and that its required checks have passed. Then [create the release][new release] and **save as draft**:
+
+| Field | Value |
+|---|---|
+| Choose a tag | `YY.MM.MICRO` |
+| Target | `main` |
+| Body | copy/paste the `YY.MM.MICRO` entry from `CHANGELOG.md` |
+
+> **Note:** Leave this release as a draft. The publishing workflow publishes it after its package publication steps succeed.
+
+Create and push a signed version tag:
+
+```bash
+git tag -s YY.MM.MICRO origin/main -m "Release YY.MM.MICRO"
+git push origin YY.MM.MICRO
+```
+
+Follow the publishing workflow and complete any required approvals. The workflow publishes the draft release after its package publication steps succeed. Verify the published assets before updating feedstocks.
 
 ## 6. Bump [Anaconda Recipes][Anaconda Recipes] and [conda-forge][conda-forge] feedstocks to use `YY.MM.MICRO`.
 
