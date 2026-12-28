@@ -33,6 +33,9 @@ dependencies = [
 [project.entry-points.conda]
 conda-pycosat-solver = "conda_pycosat_solver.plugin"
 
+[project.urls]
+Changelog = "https://github.com/conda/conda-pycosat-solver/blob/main/CHANGELOG.md"
+
 [tool.hatch.build.hooks.vcs]
 version-file = "conda_pycosat_solver/_version.py"
 
@@ -41,6 +44,32 @@ source = "vcs"
 
 [tool.hatch.version.raw-options]
 local_scheme = "dirty-tag"
+
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[tool.pixi.dependencies]
+conda = ">=26.5"
+frozendict = ">=2.4.2"
+packaging = ">=26.3"
+pycosat = ">=0.6.3"
+tqdm = ">=4"
+
+[tool.pixi.feature.release.dependencies]
+hatch-vcs = ">=0.2.0"
+hatchling = ">=1.12.2"
+python = ">=3.13,<3.15"
+python-build = ">=1.2"
+rever = "*"
+twine = ">=6.1"
+
+[tool.pixi.feature.release.tasks]
+build = "python -m build --no-isolation"
+check-dist = "python -m twine check --strict dist/*"
+
+[tool.pixi.environments]
+release = { features = ["release"], no-default-feature = true }
 
 [tool.pytest.ini_options]
 minversion = "6.0"

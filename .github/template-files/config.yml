@@ -26,6 +26,20 @@ conda/infrastructure:
   #   with:
   #     tests_workflow: Test
 
+  # [optional] news fragment validation on PRs
+  - src: templates/workflows/check-news.yml
+    dst: .github/workflows/check-news.yml
+
+  # [optional] aggregate news fragments into CHANGELOG on release branches
+  - src: templates/workflows/prepare-release.yml
+    dst: .github/workflows/prepare-release.yml
+    with:
+      on_demand: true
+
+  # [optional] keep .authors.yml current (weekly PR)
+  - src: templates/workflows/prepare-authors.yml
+    dst: .github/workflows/prepare-authors.yml
+
   # [optional] general processes for the conda org
   - src: templates/HOW_WE_USE_GITHUB.md
     dst: HOW_WE_USE_GITHUB.md
@@ -66,22 +80,17 @@ conda/infrastructure:
   - src: templates/releases/RELEASE_ON_DEMAND.md
     dst: RELEASE.md
     with:
-  #     canary_channel: https://anaconda.org/conda-canary
-  #     # CalVer placeholders
+      # CalVer placeholders
       placeholder: YY.MM.MICRO
-  #     placeholder_x: YY.MM.x
-  #     # SemVer placeholders
-  #     placeholder: MAJOR.MINOR.PATCH
-  #     placeholder_x: MAJOR.MINOR.x
+      # placeholder_x: YY.MM.x
+      # SemVer placeholders
+      # placeholder: MAJOR.MINOR.PATCH
+      # placeholder_x: MAJOR.MINOR.x
+      # canary_channel: https://anaconda.org/conda-canary
+      # Opt in when pushing a version tag starts the publishing workflow.
+      # Provide RELEASE_PUBLISHING.md with repository-specific setup and retry steps.
+      tag_triggered_release: true
   - src: templates/releases/rever.xsh
     dst: rever.xsh
   - src: templates/releases/TEMPLATE
     dst: news/TEMPLATE
-
-  # [optional] stable git archive (scm version detection + checksummed release uploads)
-  - src: templates/.gitattributes
-    dst: .gitattributes
-  - src: templates/.git_archival.txt
-    dst: .git_archival.txt
-  - src: templates/workflows/upload.yml
-    dst: .github/workflows/upload.yml
